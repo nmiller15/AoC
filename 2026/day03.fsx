@@ -75,3 +75,43 @@ let part1 =
     |> List.map (fun i -> (i, getRowTreePairs grid[i, *]))
     |> List.map (fun pairsWithIndex -> toNumberOfSquares pairsWithIndex grid)
     |> List.sum
+
+// part 2 ================================================================================
+
+let getTreeCoords i j v =
+    match v with
+    | '#' -> Some (i, j)
+    | _ -> None
+
+let flatten arr = 
+    arr |> Seq.cast<int * int> |> Seq.toArray
+
+let createPair ((x1, y1) as p1) ((x2, y2) as p2) =
+    let d1 = x1 + y1
+    let d2 = x2 + y2
+    if d1 < d2 || (d1 = d2 && p1 <= p2) then (p1, p2)
+    else (p2, p1)
+
+let allPairs arr =
+    let rec loop (remaining: (int * int) array) (current: ((int * int) * (int * int)) array) = 
+        if Array.isEmpty remaining then
+            current
+        else
+            let pairs = 
+                Array.tail remaining
+                |> Array.map (createPair (Array.head remaining))
+
+            loop (Array.tail remaining) (Array.append current pairs)
+
+    loop arr Array.empty
+
+
+let part2 = 
+    grid
+    |> Array2D.mapi getTreeCoords
+    |> flatten
+    |> allPairs
+    |> 
+                 
+
+
