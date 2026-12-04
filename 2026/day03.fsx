@@ -18,7 +18,7 @@ let outOfBounds x y length grid =
         false
 
 let isSquare x y length (grid:char array2d) = 
-    printfn "isSquare %i %i %i {grid}" x y length
+    // printfn "isSquare %i %i %i {grid}" x y length
     if outOfBounds x y length grid then
        false
     else
@@ -56,16 +56,15 @@ let toNumberOfSquares pairsWithIndex grid =
     let x = fst pairsWithIndex
     let pairs = snd pairsWithIndex
 
-    printfn "%A" pairsWithIndex
+    // printfn "%A" pairsWithIndex
 
     pairs
     |> Array.map (fun pair -> isSquare x (fst pair) (distance pair) grid)
     |> Array.filter id
     |> Array.length
 
-
 let grid = 
-   Input.readLines "Inputs/day03.txt"
+   Input.readLines "Inputs/day03example.txt"
    |> List.toArray
    |> Array.map Seq.toArray
    |> array2D
@@ -78,13 +77,14 @@ let part1 =
 
 // part 2 ================================================================================
 
-let getTreeCoords i j v =
+
+let getTreeCoords (i:int) (j:int) (v:char) =
     match v with
     | '#' -> Some (i, j)
     | _ -> None
 
-let flatten arr = 
-    arr |> Seq.cast<int * int> |> Seq.toArray
+let flatten (arr: (int * int)option array2d)= 
+    arr |> Seq.cast<(string * string)option> |> Seq.choose id |> Seq.cast<int * int> |> Seq.toArray
 
 let createPair ((x1, y1) as p1) ((x2, y2) as p2) =
     let d1 = x1 + y1
@@ -105,13 +105,33 @@ let allPairs arr =
 
     loop arr Array.empty
 
+let getDistances p1 p2 = 
+    (fst p2 - fst p1), (snd p2 - snd p1)
+
+let toRotatedSquare (p1: (int * int)) (p2: (int * int)) (allTrees: (int* int) array) = 
+    let (dx, dy) = getDistances p1 p2
+    let p3 = (fst p2 + (-dy)), (snd p2 + dx)
+    let p4 = (fst p3 + (-dx)), (snd p3 + (-dy))
+
+    match Array.contains p3 allTrees && Array.contains p4 allTrees with
+    | true -> Some (List.sort [p1; p2; p3; p4])
+    | false -> None
+
+
+let lines = 
+   Input.readLines "Inputs/day03.txt"
+
+let trees = [|
+    for i, line in Seq.indexed lines do
+        for j, ch in Seq.indexed line do
+            if ch = '#' then yield (j, i)
+|]
 
 let part2 = 
-    grid
-    |> Array2D.mapi getTreeCoords
-    |> flatten
+    trees
     |> allPairs
-    |> 
-                 
-
-
+    |> Array.distinct
+    |> Array.map (fun pair -> toRotatedSquare (fst pair) (snd pair) trees)
+    |> Array.choose id
+    |> Array.distinct
+    |> Array.length
