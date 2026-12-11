@@ -1,6 +1,10 @@
 ﻿namespace AoC.Lib
 
-module Say =
-    let hello name =
-        printfn "Hello %s" name
+module Parse =
+    let split (c: char) (x: string) =
+        x.Trim().Split(c) |> Array.toList
 
+module Debug =
+    let log x =
+        printfn "%A" x
+        x

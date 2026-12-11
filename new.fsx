@@ -51,7 +51,7 @@ File.WriteAllText(inputPath year day, input)
 
 File.WriteAllText(
     scriptPath year day,
-    $"// Advent of Code {year} - Day {day}\n#load \"../AoC.Lib/Input.fs\"\nopen AoC.Lib\n\n// Your code here\nlet input = Input.read \"Inputs/day{day:D2}.txt\""
+    $"// Advent of Code {year} - Day {day}\n#load \"../AoC.Lib/Input.fs\"\n#load \"../AoC.Lib/Library.fs\"\nopen AoC.Lib\n\n// Your code here\nlet input = Input.read \"Inputs/day{day:D2}.txt\""
 )
 
 printfn "Downloaded... %s" (inputPath year day)
